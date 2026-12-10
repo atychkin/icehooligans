@@ -1,5 +1,5 @@
 /* Данные собраны автоматически из API ХЛ «Трудовые Резервы». Не редактировать вручную. */
-/* Обновлено: 2026-12-09T05:12:41.490Z */
+/* Обновлено: 2026-12-10T09:08:04.063Z */
 
 const TEAM = {
   "name": "HC ICE HOOLIGANS",
@@ -38,6 +38,6 @@ const ROSTER = [["Григорьев Олег","71","Нападающий","К"]
 
 const PHOTOS_PREVIEW = ["https://i.mtgame.ru/_BCH4435.jpg|162002","https://i.mtgame.ru/_BCH4429.jpg|162002","https://i.mtgame.ru/_BCH4424.jpg|162002","https://i.mtgame.ru/_BCH4421.jpg|162002","https://i.mtgame.ru/_BCH4419.jpg|162002","https://i.mtgame.ru/_BCH4412.jpg|162002","https://i.mtgame.ru/_BCH4409.jpg|162002","https://i.mtgame.ru/_BCH4406.jpg|162002","https://i.mtgame.ru/_BCH4398.jpg|162002","https://i.mtgame.ru/_BCH4396.jpg|162002","https://i.mtgame.ru/_BCH4383.jpg|162002","https://i.mtgame.ru/_BCH4376.jpg|162002"];
 
-const PHOTOS_TOTAL = 1200;
+const PHOTOS_TOTAL = 11545;
 
-const BUILT_AT = "2026-12-09T05:12:41.490Z";
+const BUILT_AT = "2026-12-10T09:08:04.063Z";
