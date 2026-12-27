@@ -26,20 +26,42 @@ const ACH_NAMES = {
   penalty_minutes: "Штрафные минуты", saves: "Сейвы"
 };
 
-const get = async (path) => {
-  const r = await fetch(CFG.api + path);
-  if (!r.ok) throw new Error("GET " + path + " -> " + r.status);
-  return r.json();
-};
-const post = async (body) => {
-  const r = await fetch(CFG.api + "/hockey_statistic/", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body)
-  });
-  if (!r.ok) throw new Error("POST hockey_statistic -> " + r.status + " " + JSON.stringify(body));
-  return r.json();
-};
+/**
+ * Сервер лиги иногда не отвечает (у нас это выглядело как ConnectTimeoutError).
+ * Один такой провал раньше ронял всю сборку, поэтому запрос повторяется
+ * несколько раз с нарастающей паузой. Ошибки «не нашлось» (4xx) не повторяем.
+ */
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const TRIES = 4;
+
+async function request(url, init, what) {
+  let last;
+  for (let n = 1; n <= TRIES; n++) {
+    try {
+      const r = await fetch(url, { ...init, signal: AbortSignal.timeout(45000) });
+      if (!r.ok) {
+        const err = new Error(what + " -> " + r.status);
+        if (r.status < 500 && r.status !== 429) err.fatal = true;  // повторять нечего
+        throw err;
+      }
+      return await r.json();
+    } catch (e) {
+      last = e;
+      if (e.fatal || n === TRIES) break;
+      const pause = 3000 * n;
+      console.log(what + ": " + (e.message || e) + " — повтор " + n + "/" + (TRIES - 1) + " через " + pause / 1000 + " с");
+      await sleep(pause);
+    }
+  }
+  throw last;
+}
+
+const get = (path) => request(CFG.api + path, {}, "GET " + path);
+const post = (body) => request(CFG.api + "/hockey_statistic/", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body)
+}, "POST hockey_statistic " + JSON.stringify(body));
 
 /** «Сезон 2025-2026» / «Сезон 2020/2021» -> «2025-26» */
 const label = (name) => {
