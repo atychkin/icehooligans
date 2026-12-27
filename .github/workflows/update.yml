@@ -34,13 +34,31 @@ jobs:
 
       - name: Закоммитить, если что-то изменилось
         run: |
-          if [ -z "$(git status --porcelain index.html src/data.js photos.html src/photos-data.js)" ]; then
+          FILES="index.html src/data.js photos.html src/photos-data.js"
+          if [ -z "$(git status --porcelain $FILES)" ]; then
             echo "Изменений нет — коммит не нужен"
             exit 0
           fi
           git config user.name "ice-hooligans-bot"
           git config user.email "actions@github.com"
-          git add index.html src/data.js photos.html src/photos-data.js
-          git commit -m "Статистика на $(date -u -d '+3 hours' '+%d.%m.%Y')"
-          git pull --rebase --autostash
-          git push
+          # Если параллельная сборка успела выложить своё, просто переносим
+          # наши свежесобранные файлы поверх её коммита: сливать тут нечего,
+          # эти файлы собираются заново целиком.
+          for try in 1 2 3; do
+            git fetch -q origin main
+            git reset -q origin/main
+            git add $FILES
+            if git diff --cached --quiet; then
+              echo "Те же данные уже выложены другой сборкой"
+              exit 0
+            fi
+            git commit -q -m "Статистика на $(date -u -d '+3 hours' '+%d.%m.%Y')"
+            if git push -q; then
+              echo "Выложено"
+              exit 0
+            fi
+            echo "Кто-то закоммитил раньше, попытка $try — собираем заново поверх"
+            sleep 5
+          done
+          echo "Не удалось отправить изменения"
+          exit 1
