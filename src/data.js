@@ -1,5 +1,5 @@
 /* Данные собраны автоматически из API ХЛ «Трудовые Резервы». Не редактировать вручную. */
-/* Обновлено: 2027-01-02T11:56:45.593Z */
+/* Обновлено: 2027-01-02T17:50:30.924Z */
 
 const TEAM = {
   "name": "HC ICE HOOLIGANS",
@@ -40,4 +40,4 @@ const PHOTOS_PREVIEW = ["https://i.mtgame.ru/VOL-0137_HmQm7.jpg|162012","https:/
 
 const PHOTOS_TOTAL = 11746;
 
-const BUILT_AT = "2027-01-02T11:56:45.593Z";
+const BUILT_AT = "2027-01-02T17:50:30.924Z";
